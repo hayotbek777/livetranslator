@@ -1,4 +1,36 @@
 
+const DICTIONARY = {
+  "uz-UZ|en-US": {
+    "salom": "Hello",
+    "assalomu alaykum": "Peace be upon you",
+    "rahmat": "Thank you",
+    "xayr": "Goodbye",
+    "ha": "Yes",
+    "yo‘q": "No",
+    "qandaysiz?": "How are you?",
+    "men yaxshiman": "I am fine"
+  },
+  "en-US|uz-UZ": {
+    "hello": "Salom",
+    "hi": "Salom",
+    "thank you": "Rahmat",
+    "goodbye": "Xayr",
+    "yes": "Ha",
+    "no": "Yo‘q",
+    "how are you?": "Qandaysiz?"
+  },
+  "uz-UZ|ru-RU": {
+    "salom": "Привет",
+    "rahmat": "Спасибо",
+    "xayr": "До свидания"
+  },
+  "ru-RU|uz-UZ": {
+    "привет": "Salom",
+    "спасибо": "Rahmat",
+    "до свидания": "Xayr"
+  }
+};
+
 function decodeHtml(text) {
   const element = document.createElement("textarea");
   element.innerHTML = text;
@@ -20,7 +52,22 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
     return {
       ok: true,
       text: input,
-      message: "Manba va tarjima tillari bir xil."
+      message: "Tillar bir xil."
+    };
+  }
+
+  // Avval mahalliy lug‘atni tekshiramiz.
+  const dictionary = DICTIONARY[
+    `${sourceLanguage}|${targetLanguage}`
+  ] || {};
+
+  const localResult = dictionary[input.toLocaleLowerCase()];
+
+  if (localResult) {
+    return {
+      ok: true,
+      text: localResult,
+      message: "Lug‘atdan tarjima qilindi."
     };
   }
 
@@ -28,15 +75,14 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
     return {
       ok: false,
       text: "",
-      message: "Matn juda uzun. 500 baytdan qisqaroq matn kiriting."
+      message: "Matn 500 baytdan oshmasligi kerak."
     };
   }
 
   try {
     const params = new URLSearchParams({
       q: input,
-      langpair: `${sourceLanguage}|${targetLanguage}`,
-      mt: "1"
+      langpair: `${sourceLanguage.split("-")[0]}|${targetLanguage.split("-")[0]}`
     });
 
     const response = await fetch(
@@ -44,61 +90,44 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
     );
 
     if (!response.ok) {
-      throw new Error("Server xatosi");
+      throw new Error("API server xatosi");
     }
 
     const data = await response.json();
 
     if (data.quotaFinished) {
-      return {
-        ok: false,
-        text: "",
-        message: "Bepul tarjima limiti tugadi."
-      };
+      throw new Error("Bepul tarjima limiti tugadi.");
     }
 
     if (data.responseStatus !== 200) {
-      return {
-        ok: false,
-        text: "",
-        message: data.responseDetails || "Tarjima amalga oshmadi."
-      };
+      throw new Error("Tarjima xizmati javob bermadi.");
     }
 
-    const translated = decodeHtml(
+    const result = decodeHtml(
       data.responseData?.translatedText || ""
     ).trim();
 
-    if (!translated) {
-      return {
-        ok: false,
-        text: "",
-        message: "Tarjima natijasi bo‘sh."
-      };
-    }
-
-    // API ba'zan noto‘g‘ri yoki texnik javob qaytarishi mumkin.
-    if (/^c\/dictation$/i.test(translated)) {
-      return {
-        ok: false,
-        text: "",
-        message: "Tarjima xizmatidan noto‘g‘ri javob keldi. Qayta urinib ko‘ring."
-      };
+    if (
+      !result ||
+      /^c\/dictation$/i.test(result) ||
+      /MYMEMORY WARNING/i.test(result)
+    ) {
+      throw new Error("Tarjima natijasi noto‘g‘ri.");
     }
 
     return {
       ok: true,
-      text: translated,
+      text: result,
       message: "Internet orqali tarjima qilindi."
     };
 
   } catch (error) {
-    console.error("Translation error:", error);
+    console.error("Tarjima xatosi:", error);
 
     return {
       ok: false,
       text: "",
-      message: "Internet bilan bog‘lanib bo‘lmadi. Qayta urinib ko‘ring."
+      message: error.message || "Tarjima amalga oshmadi."
     };
   }
 }
