@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>Live Translator — Speak. Understand. Connect.</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Live Translator bosh sahifa">
+        <span class="brand-mark">L</span>
+        <span><strong>LIVE<span>TRANSLATOR</span></strong><small>Speak. Understand. Connect.</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="status"><i></i> BETA VERSION</span>
+        <button class="icon-button" id="themeToggle" aria-label="Rang rejimini almashtirish" title="Rang rejimi">☼</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow"><span></span> TILLAR ORASIDAGI TO‘SIQLARNI YO‘QOTING</div>
+        <h1>Har qanday tilda<br><span>erkin suhbatlashing.</span></h1>
+        <p>Gapiring, tarjima qiling va bir-biringizni oson tushuning.</p>
+      </section>
+
+      <section class="workspace" aria-label="Tarjima oynasi">
+        <div class="language-bar">
+          <label class="language-select">
+            <span class="flag" id="sourceFlag">🇺🇿</span>
+            <span class="select-wrap"><small>MENING TILIM</small>
+              <select id="sourceLanguage" aria-label="Asl til"></select>
+            </span>
+          </label>
+          <button class="swap-button" id="swapLanguages" aria-label="Tillarni almashtirish" title="Tillarni almashtirish">⇄</button>
+          <label class="language-select target-select">
+            <span class="flag" id="targetFlag">🇬🇧</span>
+            <span class="select-wrap"><small>TARJIMA TILI</small>
+              <select id="targetLanguage" aria-label="Tarjima tili"></select>
+            </span>
+          </label>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Suhbat rejimi">
+          <button class="mode-button active" data-mode="face">◉ <span>Face to Face</span></button>
+          <button class="mode-button" data-mode="remote">▤ <span>Remote</span></button>
+        </div>
+
+        <div class="translation-grid" id="translationGrid">
+          <article class="translation-card source-card">
+            <div class="card-heading">
+              <div><span class="card-dot blue"></span><span id="sourceHeading">🇺🇿 Sizning nutqingiz</span></div>
+              <span class="card-tag">ORIGINAL</span>
+            </div>
+            <textarea id="sourceText" placeholder="Bu yerga matn yozing yoki mikrofon tugmasini bosing..." rows="6"></textarea>
+            <div class="card-footer">
+              <span id="sourceCount">0 belgi</span>
+              <div class="mini-actions">
+                <button class="text-button" id="clearText">Tozalash</button>
+                <button class="text-button" id="copySource">Nusxalash</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="translation-card result-card">
+            <div class="card-heading">
+              <div><span class="card-dot green"></span><span id="targetHeading">🇬🇧 Tarjima</span></div>
+              <span class="card-tag">RESULT</span>
+            </div>
+            <div class="result-text" id="translatedText" aria-live="polite">Tarjima shu yerda paydo bo‘ladi...</div>
+            <div class="card-footer">
+              <span id="translationStatus">Tarjima kutilmoqda</span>
+              <div class="mini-actions">
+                <button class="text-button" id="copyResult">Nusxalash</button>
+                <button class="text-button" id="speakResult">🔊 Eshitish</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="action-area">
+          <button class="mic-button" id="micButton" aria-label="Mikrofonni boshlash">
+            <span class="mic-icon">🎙</span><span class="mic-ripple"></span>
+          </button>
+          <strong id="micLabel">Gapirishni boshlash</strong>
+          <small id="micHint">Mikrofonni bosing yoki matn kiriting</small>
+          <button class="translate-button" id="translateButton">Tarjima qilish <span>→</span></button>
+        </div>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading">
+          <div><span class="eyebrow">SAQLANGAN SUHBATLAR</span><h2>Suhbatlar tarixi</h2></div>
+          <button class="text-button" id="clearHistory">Tarixni tozalash</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="empty-history"><span>◷</span><p>Hozircha suhbatlar yo‘q.</p><small>Tarjimalaringiz shu yerda saqlanadi.</small></div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span class="footer-logo">LIVE TRANSLATOR</span><span>© 2026 · Bir-biringizni tushuning.</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
