@@ -1,4 +1,10 @@
 
+function decodeHtml(text) {
+  const element = document.createElement("textarea");
+  element.innerHTML = text;
+  return element.value;
+}
+
 export async function translateText(text, sourceLanguage, targetLanguage) {
   const input = text.trim();
 
@@ -18,12 +24,11 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
     };
   }
 
-  // MyMemory API 500 baytgacha matn qabul qiladi.
   if (new TextEncoder().encode(input).length > 500) {
     return {
       ok: false,
       text: "",
-      message: "Matn juda uzun. Iltimos, 500 baytdan qisqaroq matn kiriting."
+      message: "Matn juda uzun. 500 baytdan qisqaroq matn kiriting."
     };
   }
 
@@ -39,7 +44,7 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
     );
 
     if (!response.ok) {
-      throw new Error("Server bilan bog‘lanishda xatolik.");
+      throw new Error("Server xatosi");
     }
 
     const data = await response.json();
@@ -48,14 +53,11 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
       return {
         ok: false,
         text: "",
-        message: "Kunlik bepul tarjima limiti tugadi."
+        message: "Bepul tarjima limiti tugadi."
       };
     }
 
-    if (
-      data.responseStatus !== 200 ||
-      !data.responseData?.translatedText
-    ) {
+    if (data.responseStatus !== 200) {
       return {
         ok: false,
         text: "",
@@ -63,13 +65,36 @@ export async function translateText(text, sourceLanguage, targetLanguage) {
       };
     }
 
+    const translated = decodeHtml(
+      data.responseData?.translatedText || ""
+    ).trim();
+
+    if (!translated) {
+      return {
+        ok: false,
+        text: "",
+        message: "Tarjima natijasi bo‘sh."
+      };
+    }
+
+    // API ba'zan noto‘g‘ri yoki texnik javob qaytarishi mumkin.
+    if (/^c\/dictation$/i.test(translated)) {
+      return {
+        ok: false,
+        text: "",
+        message: "Tarjima xizmatidan noto‘g‘ri javob keldi. Qayta urinib ko‘ring."
+      };
+    }
+
     return {
       ok: true,
-      text: data.responseData.translatedText,
+      text: translated,
       message: "Internet orqali tarjima qilindi."
     };
 
   } catch (error) {
+    console.error("Translation error:", error);
+
     return {
       ok: false,
       text: "",
